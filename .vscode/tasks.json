@@ -1,0 +1,22 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build",
+            "type": "process",
+            // .NET 11 SDK; the `dotnet` first on PATH only has the .NET 10 SDK.
+            "command": "/usr/local/share/dotnet/dotnet",
+            "args": [
+                "build",
+                "${workspaceFolder}/AdventOfCode2026.csproj",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "problemMatcher": "$msCompile",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ]
+}

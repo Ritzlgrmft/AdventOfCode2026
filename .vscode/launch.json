@@ -1,0 +1,70 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "test a",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            // Native app host: resolves the .NET 11 runtime via DOTNET_ROOT,
+            // independent of which `dotnet` is first on PATH.
+            "program": "${workspaceFolder}/bin/Debug/net11.0/AdventOfCode2026",
+            "args": [
+                "1",
+                "a",
+                "test"
+            ],
+            "cwd": "${workspaceFolder}/bin/Debug/net11.0",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "run a",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            // Native app host: resolves the .NET 11 runtime via DOTNET_ROOT,
+            // independent of which `dotnet` is first on PATH.
+            "program": "${workspaceFolder}/bin/Debug/net11.0/AdventOfCode2026",
+            "args": [
+                "1",
+                "a"
+            ],
+            "cwd": "${workspaceFolder}/bin/Debug/net11.0",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "test b",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            // Native app host: resolves the .NET 11 runtime via DOTNET_ROOT,
+            // independent of which `dotnet` is first on PATH.
+            "program": "${workspaceFolder}/bin/Debug/net11.0/AdventOfCode2026",
+            "args": [
+                "1",
+                "b",
+                "test"
+            ],
+            "cwd": "${workspaceFolder}/bin/Debug/net11.0",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "run b",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            // Native app host: resolves the .NET 11 runtime via DOTNET_ROOT,
+            // independent of which `dotnet` is first on PATH.
+            "program": "${workspaceFolder}/bin/Debug/net11.0/AdventOfCode2026",
+            "args": [
+                "1",
+                "b"
+            ],
+            "cwd": "${workspaceFolder}/bin/Debug/net11.0",
+            "console": "integratedTerminal"
+        }
+    ]
+}
