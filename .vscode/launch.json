@@ -13,7 +13,7 @@
             // independent of which `dotnet` is first on PATH.
             "program": "${workspaceFolder}/bin/Debug/net11.0/AdventOfCode2026",
             "args": [
-                "3",
+                "4",
                 "a",
                 "test"
             ],
@@ -29,7 +29,7 @@
             // independent of which `dotnet` is first on PATH.
             "program": "${workspaceFolder}/bin/Debug/net11.0/AdventOfCode2026",
             "args": [
-                "3",
+                "4",
                 "a"
             ],
             "cwd": "${workspaceFolder}/bin/Debug/net11.0",
@@ -44,7 +44,7 @@
             // independent of which `dotnet` is first on PATH.
             "program": "${workspaceFolder}/bin/Debug/net11.0/AdventOfCode2026",
             "args": [
-                "3",
+                "4",
                 "b",
                 "test"
             ],
@@ -60,7 +60,7 @@
             // independent of which `dotnet` is first on PATH.
             "program": "${workspaceFolder}/bin/Debug/net11.0/AdventOfCode2026",
             "args": [
-                "3",
+                "4",
                 "b"
             ],
             "cwd": "${workspaceFolder}/bin/Debug/net11.0",
