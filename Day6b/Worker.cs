@@ -82,9 +82,18 @@ public class Worker : IWorker
             var size = lightGrid.GetLength(0) - 1 - 2 * startRow;
 
             // top left corner
-            var currentCell = lights2To3Connections.First().Key;
+            int currentCell, nextCell;
+            if (startRow == 0 && startCol == 0)
+            {
+                currentCell = lights2To3Connections.First().Key;
+                nextCell = lights2To3Connections[currentCell].First();
+            }
+            else
+            {
+                currentCell = connections[lightGrid[startRow - 1, startCol]].First(c => !lightGrid.Cast<int>().Contains(c));
+                nextCell = connections[lightGrid[startRow - 1, startCol + 1]].First(c => !lightGrid.Cast<int>().Contains(c));
+            }
             lightGrid[startRow, startCol] = currentCell;
-            var nextCell = lights2To3Connections[currentCell].First();
 
             // top row 
             for (var col = 1; col < size; col++)
@@ -103,8 +112,8 @@ public class Worker : IWorker
 
             // top right corner
             lightGrid[startRow, startCol + size] = nextCell;
-            nextCell = lights2To3Connections[nextCell].First(c => c != currentCell);
             currentCell = nextCell;
+            nextCell = lights2To3Connections[nextCell].First(c => !lightGrid.Cast<int>().Contains(c));
 
             // right column
             for (var row = 1; row < size; row++)
@@ -123,8 +132,8 @@ public class Worker : IWorker
 
             // bottom right corner
             lightGrid[startRow + size, startCol + size] = nextCell;
-            nextCell = lights2To3Connections[nextCell].First(c => c != currentCell);
             currentCell = nextCell;
+            nextCell = lights2To3Connections[nextCell].First(c => !lightGrid.Cast<int>().Contains(c));
 
             // bottom row 
             for (var col = size - 1; col >= 1; col--)
@@ -143,8 +152,8 @@ public class Worker : IWorker
 
             // bottom left corner
             lightGrid[startRow + size, startCol] = nextCell;
-            nextCell = lights2To3Connections[nextCell].First(c => c != currentCell);
             currentCell = nextCell;
+            nextCell = lights2To3Connections[nextCell].First(c => !lightGrid.Cast<int>().Contains(c));
 
             // left column
             for (var row = size - 1; row >= 1; row--)
@@ -167,33 +176,57 @@ public class Worker : IWorker
         }
         lightGrid[startRow, startCol] = lightsToPlace.First();
 
+        (int row1, int col1) = FindCoordinates(lightGrid, 1);
+        (int row2, int col2) = FindCoordinates(lightGrid, 2);
+        (int row3, int col3) = FindCoordinates(lightGrid, 3);
+        var (rowTarget, colTarget) = FindCoordinates(lightGrid, 2026);
+
+        long x1 = 47, y1 = 30;
+        long x2 = 29, y2 = 59;
+        long x3 = 56, y3 = 35;
+
+        bool[] bools = [false, true];
+        foreach (var swapAxes in bools)
+            foreach (var mirrorVertical in bools)
+                foreach (var mirrorHorizontal in bools)
+                {
+                    var (newRow1, newCol1) = ChangeOrientation(row1, col1, swapAxes, mirrorVertical, mirrorHorizontal);
+                    var (newRow2, newCol2) = ChangeOrientation(row2, col2, swapAxes, mirrorVertical, mirrorHorizontal);
+                    var (newRow3, newCol3) = ChangeOrientation(row3, col3, swapAxes, mirrorVertical, mirrorHorizontal);
+
+                    bool match2 = (newRow2 - newRow1) == x2 - x1 && (newCol2 - newCol1) == y2 - y1;
+                    bool match3 = (newRow3 - newRow1) == x3 - x1 && (newCol3 - newCol1) == y3 - y1;
+
+                    if (match2 && match3)
+                    {
+                        var (newRowTarget, newColTarget) = ChangeOrientation(rowTarget, colTarget, swapAxes, mirrorVertical, mirrorHorizontal);
+                        long finalX = x1 + (newRowTarget - newRow1);
+                        long finalY = y1 + (newColTarget - newCol1);
+                        Console.WriteLine($"{finalX},{finalY}");
+                    }
+                }
+
+        return 0;
+    }
+
+    private static (int row, int col) FindCoordinates(int[,] lightGrid, int light)
+    {
         for (var row = 0; row < lightGrid.GetLength(0); row++)
         {
             for (var col = 0; col < lightGrid.GetLength(1); col++)
             {
-                if (new[] { 1, 2, 3, 7, 2026 }.Contains(lightGrid[row, col]))
-                {
-                    Console.WriteLine($"({row}, {col}): {lightGrid[row, col]}");
-                }
+                if (lightGrid[row, col] == light)
+                    return (row, col);
             }
-        }
 
-        return lightsToPlace.First();
+        }
+        return (-1, -1);
+    }
+
+    private static (int row, int col) ChangeOrientation(int row, int col, bool swapAxes, bool mirrorVertical, bool mirrorHorizontal)
+    {
+        var newRow = mirrorVertical ? -row : row;
+        var newCol = mirrorHorizontal ? -col : col;
+        return swapAxes ? (newCol, newRow) : (newRow, newCol);
     }
 }
-
-// test
-// 1,2 > 11,20
-// 2,0 > 10,22
-// 0,2 > 12,20
-// 0,0 > 12,22
-// row: 12 - row
-// col: 22 - col
-
-// run
-// 36,27 > 47,30
-// 7,9   > 29,59
-// 31,36 > 56,35
-// 30,26 > 46,36
-// row: 20 + col
-// col: 66 - row
