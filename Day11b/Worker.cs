@@ -4,91 +4,86 @@ public class Worker : IWorker
 {
     public long DoWork(string inputFile)
     {
-        (long Start, long End)[] accs = [(2026L, 2026L)];
-        var previousAccs = new List<(long Start, long End)>();
+        List<(long Start, long End)> accs = [(2026L, 2026L)];
         foreach (var line in File.ReadAllLines(inputFile).Reverse())
         {
             var lineParts = line.Split(' ');
-            previousAccs = [];
+            var isAddition = lineParts[3] == "+";
+            var value = long.Parse(isAddition ? lineParts[4] : lineParts[2]);
+            var hasCondition = lineParts.Length > 5;
+            var isLessThan = hasCondition && lineParts[7] == "<";
+            var condition = hasCondition ? long.Parse(lineParts[8]) : 0L;
+
+            var previousAccs = new List<(long Start, long End)>(accs.Count * 2);
             foreach (var acc in accs)
             {
                 (long Start, long End) previousAcc;
-                if (lineParts[3] == "+")
+                if (isAddition)
                 {
                     // acc = previousAcc + value
-                    previousAcc = (acc.Start - long.Parse(lineParts[4]), acc.End - long.Parse(lineParts[4]));
+                    previousAcc = (acc.Start - value, acc.End - value);
                 }
                 else
                 {
                     // acc = value - previousAcc
-                    var v1 = long.Parse(lineParts[2]) - acc.Start;
-                    var v2 = long.Parse(lineParts[2]) - acc.End;
-                    previousAcc = (Math.Min(v1, v2), Math.Max(v1, v2));
+                    previousAcc = (value - acc.End, value - acc.Start);
                 }
 
-                if (lineParts.Length == 5)
+                if (!hasCondition)
                 {
                     previousAccs.Add(previousAcc);
                 }
                 else
                 {
-                    var newAcc = FilterByCondition(previousAcc, lineParts, true);
-                    if (newAcc.Start != -1)
+                    if (FilterByCondition(previousAcc, isLessThan, condition, true) is { } fulfilled)
                     {
-                        previousAccs.Add(newAcc);
+                        previousAccs.Add(fulfilled);
                     }
-                    newAcc = FilterByCondition(acc, lineParts, false);
-                    if (newAcc.Start != -1)
+                    if (FilterByCondition(acc, isLessThan, condition, false) is { } notFulfilled)
                     {
-                        previousAccs.Add(newAcc);
+                        previousAccs.Add(notFulfilled);
                     }
                 }
             }
-            accs = MergeRanges(previousAccs).ToArray();
+            accs = MergeRanges(previousAccs);
         }
 
-        return previousAccs.Select(a => a.End - a.Start + 1).Sum();
+        return accs.Sum(a => a.End - a.Start + 1);
     }
 
-    List<(long Start, long End)> MergeRanges(List<(long Start, long End)> accs)
+    // Sort once, then merge overlapping or adjacent ranges in a single pass.
+    static List<(long Start, long End)> MergeRanges(List<(long Start, long End)> accs)
     {
-        accs = accs.OrderBy(a => a.Start).ToList();
-        bool hasMerged;
-        do
+        accs.Sort((a, b) => a.Start.CompareTo(b.Start));
+        var merged = new List<(long Start, long End)>(accs.Count);
+        foreach (var acc in accs)
         {
-            hasMerged = false;
-            for (var i = 0; i < accs.Count - 1 && !hasMerged; i++)
+            if (merged.Count > 0 && acc.Start <= merged[^1].End + 1)
             {
-                for (var j = i + 1; j < accs.Count && !hasMerged; j++)
-                {
-                    if (accs[j].Start <= accs[i].End + 1)
-                    {
-                        accs[i] = (accs[i].Start, Math.Max(accs[i].End, accs[j].End));
-                        accs.RemoveAt(j);
-                        hasMerged = true;
-                    }
-                }
+                merged[^1] = (merged[^1].Start, Math.Max(merged[^1].End, acc.End));
+            }
+            else
+            {
+                merged.Add(acc);
             }
         }
-        while (hasMerged);
-        return accs;
+        return merged;
     }
 
-    (long Start, long End) FilterByCondition((long Start, long End) acc, string[] lineParts, bool isFulfilled)
+    // Returns the part of the range for which the condition is (or is not) fulfilled, or null if that part is empty.
+    static (long Start, long End)? FilterByCondition((long Start, long End) acc, bool isLessThan, long condition, bool isFulfilled)
     {
-        var condition = long.Parse(lineParts[8]);
-        if (lineParts[7] == "<")
+        if (isLessThan)
         {
-            if (condition < acc.Start) return isFulfilled ? (-1, -1) : acc;
+            if (condition <= acc.Start) return isFulfilled ? null : acc;
             if (condition <= acc.End) return isFulfilled ? (acc.Start, condition - 1) : (condition, acc.End);
-            return isFulfilled ? acc : (-1, -1);
+            return isFulfilled ? acc : null;
         }
         else
         {
-            if (condition > acc.End) return isFulfilled ? (-1, -1) : acc;
+            if (condition >= acc.End) return isFulfilled ? null : acc;
             if (condition >= acc.Start) return isFulfilled ? (condition + 1, acc.End) : (acc.Start, condition);
-            return isFulfilled ? acc : (-1, -1);
+            return isFulfilled ? acc : null;
         }
-
     }
 }
